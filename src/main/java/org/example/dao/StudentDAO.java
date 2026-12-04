@@ -41,4 +41,28 @@ public class StudentDAO {
         }
         return students;
     }
+    public boolean insert(Student student) throws SQLException {
+        String sql = """
+            INSERT INTO students(student_code, full_name, date_of_birth, gender, email, phone, department_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?)""";
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, student.getStudentCode());
+            statement.setString(2, student.getFullName());
+            statement.setString(3, student.getDateOfBirth());
+            statement.setString(4, student.getGender());
+            statement.setString(5, student.getEmail());
+            statement.setString(6, student.getPhone());
+
+            if (student.getDepartmentId() == null) {
+                statement.setNull(7, java.sql.Types.INTEGER);
+            } else {
+                statement.setInt(7, student.getDepartmentId());
+            }
+
+            return statement.executeUpdate() == 1;
+        }
+    }
 }
