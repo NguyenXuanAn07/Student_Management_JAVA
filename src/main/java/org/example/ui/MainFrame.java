@@ -10,7 +10,7 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
-public class MainFrame extends JFrame implements addStudent, editSelectedStudent {
+public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent {
     private final StudentService studentService = new StudentService();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"ID", "Mã SV", "Họ tên", "Ngày sinh", "Giới tính", "Email", "Điện thoại", "Mã khoa"},
@@ -61,7 +61,13 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         JButton editButton = new JButton("Sửa sinh viên");
         panel.add(editButton);
         editButton.addActionListener(e -> editSelectedStudent(this)); //interface editSelectedStudent
+
+        // Thêm nút xóa sinh viên
+        JButton deleteButton = new JButton("Xóa sinh viên");
+        panel.add(deleteButton);
+        deleteButton.addActionListener(e -> deleteSelectedStudent(this));
         return panel;
+
     }
 
     //Hàm load danh sách sinh viên

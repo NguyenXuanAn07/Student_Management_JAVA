@@ -145,4 +145,42 @@ public class StudentDAO {
 
         return students;
     }
+
+    public Student findById(int studentId) {
+        String sql = """
+            SELECT student_id, student_code, full_name, date_of_birth,
+                   gender, email, phone, department_id
+            FROM students
+            WHERE student_id = ?
+            """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, studentId);
+
+            try (ResultSet result = statement.executeQuery()) {
+                if (result.next()) {
+                    int departmentId = result.getInt("department_id");
+                    Integer nullableDepartmentId =
+                            result.wasNull() ? null : departmentId;
+
+                    return new Student(
+                            result.getInt("student_id"),
+                            result.getString("student_code"),
+                            result.getString("full_name"),
+                            result.getString("date_of_birth"),
+                            result.getString("gender"),
+                            result.getString("email"),
+                            result.getString("phone"),
+                            nullableDepartmentId
+                    );
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
 }

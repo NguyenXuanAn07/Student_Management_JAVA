@@ -1,5 +1,7 @@
 package org.example.ui;
 
+import org.example.exception.StudentValidationException;
+
 import org.example.model.Student;
 
 import javax.swing.*;
@@ -63,8 +65,20 @@ interface addStudent  {
                         JOptionPane.ERROR_MESSAGE
                 );                return;
             }
-        }catch (IllegalArgumentException | SQLException e){
-            JOptionPane.showMessageDialog((Component) this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }catch (StudentValidationException e) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    e.getMessage(),
+                    "Dữ liệu không hợp lệ",
+                    JOptionPane.WARNING_MESSAGE
+            );
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Lỗi database: " + e.getMessage(),
+                    "Lỗi",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 }

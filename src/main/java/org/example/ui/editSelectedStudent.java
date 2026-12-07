@@ -1,5 +1,7 @@
 package org.example.ui;
 
+import org.example.exception.StudentValidationException;
+
 import org.example.model.Student;
 
 import javax.swing.*;
@@ -100,11 +102,17 @@ interface editSelectedStudent {
             frame.getStudentService().update(updatedStu);
             frame.loadStudents();
 
-        } catch (SQLException | IllegalArgumentException e) {
+        } catch (StudentValidationException e) {
             JOptionPane.showMessageDialog(
                     frame,
-                    "Không sửa được. Kiểm tra ngày sinh, mã khoa và dữ liệu trùng.\n"
-                            + e.getMessage(),
+                    e.getMessage(),
+                    "Dữ liệu không hợp lệ",
+                    JOptionPane.WARNING_MESSAGE
+            );
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Lỗi database: " + e.getMessage(),
                     "Lỗi",
                     JOptionPane.ERROR_MESSAGE
             );
