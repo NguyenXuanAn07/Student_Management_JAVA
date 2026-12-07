@@ -51,6 +51,10 @@ interface addStudent  {
                     phoneField.getText().trim(),
                     departmentIdText.isEmpty() ? null : Integer.parseInt(departmentIdText)
             );
+            frame.getStudentService().add(student);
+            frame.loadStudents();
+
+            JOptionPane.showMessageDialog(frame, "Đã thêm sinh viên.");
             if (student.getStudentCode().isEmpty() || student.getFullName().isEmpty()) {
                 JOptionPane.showMessageDialog(
                         frame,
@@ -59,7 +63,7 @@ interface addStudent  {
                         JOptionPane.ERROR_MESSAGE
                 );                return;
             }
-        }catch (IllegalArgumentException e){
+        }catch (IllegalArgumentException | SQLException e){
             JOptionPane.showMessageDialog((Component) this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }

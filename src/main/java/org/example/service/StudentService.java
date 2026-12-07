@@ -38,6 +38,10 @@ public class StudentService {
         studentDAO.deleteById(studentId);
     }
 
+    // Tìm kiếm sinh viên theo ID
+    public Student findById(int studentId) throws SQLException {
+        return studentDAO.findById(studentId);
+    }
     // Hàm kiểm tra dữ liệu sinh viên trước khi thêm hoặc sửa
     private void validate(Student student) {
         if (student == null) {

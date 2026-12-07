@@ -19,7 +19,7 @@ interface editSelectedStudent {
         int studentId = (int) frame.getTableModel().getValueAt(modelRow, 0);
 
         try {
-            Student student = frame.getStudentDAO().findById(studentId);
+            Student student = frame.getStudentService().findById(studentId);
 
             if (student == null) {
                 JOptionPane.showMessageDialog(frame, "Không tìm thấy sinh viên.");
@@ -86,7 +86,7 @@ interface editSelectedStudent {
                 return;
             }
 
-            Student updated = new Student(
+            Student updatedStu = new Student(
                     original.getStudentId(),
                     code,
                     name,
@@ -97,7 +97,7 @@ interface editSelectedStudent {
                     department.isEmpty() ? null : Integer.valueOf(department)
             );
 
-            frame.getStudentDAO().update(updated);
+            frame.getStudentService().update(updatedStu);
             frame.loadStudents();
 
         } catch (SQLException | IllegalArgumentException e) {

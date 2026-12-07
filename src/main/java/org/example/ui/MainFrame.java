@@ -1,4 +1,5 @@
 package org.example.ui;
+import org.example.service.StudentService;
 
 import org.example.dao.StudentDAO;
 import org.example.model.Student;
@@ -10,7 +11,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class MainFrame extends JFrame implements addStudent, editSelectedStudent {
-    private final StudentDAO studentDAO = new StudentDAO();
+    private final StudentService studentService = new StudentService();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"ID", "Mã SV", "Họ tên", "Ngày sinh", "Giới tính", "Email", "Điện thoại", "Mã khoa"},
             0
@@ -66,7 +67,7 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
     //Hàm load danh sách sinh viên
     void loadStudents() {
         try {
-            showStudents(studentDAO.findAll());
+            showStudents(studentService.findAll());
         } catch (SQLException e) {
             showDatabaseError(e);
         }
@@ -74,7 +75,7 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
     //Hàm tìm sinh viên
     private void searchStudents() {
         try {
-            showStudents(studentDAO.search(searchField.getText()));
+            showStudents(studentService.search(searchField.getText()));
         } catch (SQLException e) {
             showDatabaseError(e);
         }
@@ -89,8 +90,8 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         return tableModel;
     }
 
-    StudentDAO getStudentDAO() {
-        return studentDAO;
+    StudentService getStudentService() {
+        return studentService;
     }
 
     private void showStudents(List<Student> students) {
@@ -109,7 +110,7 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         }
     }
 
-    private void showDatabaseError(SQLException e) {
+    public void showDatabaseError(SQLException e) {
         JOptionPane.showMessageDialog(
                 this,
                 e.getMessage(),
