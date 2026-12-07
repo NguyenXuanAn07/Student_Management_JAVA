@@ -9,7 +9,7 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
-public class MainFrame extends JFrame {
+public class MainFrame extends JFrame implements addStudent, editSelectedStudent {
     private final StudentDAO studentDAO = new StudentDAO();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"ID", "Mã SV", "Họ tên", "Ngày sinh", "Giới tính", "Email", "Điện thoại", "Mã khoa"},
@@ -37,6 +37,8 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel createToolbar() {
+        // Tạo panel chứa các nút và trường tìm kiếm
+        //Tìm kiếm, tải lại
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton searchButton = new JButton("Tìm kiếm");
         JButton reloadButton = new JButton("Tải lại");
@@ -49,9 +51,19 @@ public class MainFrame extends JFrame {
         searchButton.addActionListener(e -> searchStudents());
         reloadButton.addActionListener(e -> loadStudents());
 
+        // Thêm nút thêm sinh viên
+        JButton addButton = new JButton("Thêm sinh viên");
+        panel.add(addButton);
+        addButton.addActionListener(e -> addStudent(this));  //interface addStudent
+
+        //Thêm nút update sinh viên
+        JButton editButton = new JButton("Sửa sinh viên");
+        panel.add(editButton);
+        editButton.addActionListener(e -> editSelectedStudent(this)); //interface editSelectedStudent
         return panel;
     }
 
+    //Hàm load danh sách sinh viên
     private void loadStudents() {
         try {
             showStudents(studentDAO.findAll());
@@ -59,13 +71,26 @@ public class MainFrame extends JFrame {
             showDatabaseError(e);
         }
     }
-
+    //Hàm tìm sinh viên
     private void searchStudents() {
         try {
             showStudents(studentDAO.search(searchField.getText()));
         } catch (SQLException e) {
             showDatabaseError(e);
         }
+    }
+
+    // Getter methods for accessing private fields from other classes
+    JTable getStudentTable() {
+        return studentTable;
+    }
+
+    DefaultTableModel getTableModel() {
+        return tableModel;
+    }
+
+    StudentDAO getStudentDAO() {
+        return studentDAO;
     }
 
     private void showStudents(List<Student> students) {

@@ -6,8 +6,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.sql.SQLException;
 
-interface addStudent {
-    default void addStudent() {
+interface addStudent  {
+    default void addStudent(MainFrame frame) {
         JTextField codeField = new JTextField();
         JTextField nameField = new JTextField();
         JTextField dobField = new JTextField();
@@ -33,7 +33,7 @@ interface addStudent {
         form.add(departmentField);
 
         int result = JOptionPane.showConfirmDialog(
-                (Component) this, form, "Thêm sinh viên", JOptionPane.OK_CANCEL_OPTION
+                frame, form, "Thêm sinh viên", JOptionPane.OK_CANCEL_OPTION
         );
         if (result != JOptionPane.OK_OPTION) return;
 
@@ -52,8 +52,12 @@ interface addStudent {
                     departmentIdText.isEmpty() ? null : Integer.parseInt(departmentIdText)
             );
             if (student.getStudentCode().isEmpty() || student.getFullName().isEmpty()) {
-                JOptionPane.showMessageDialog((Component) this, "Mã sinh viên và Họ tên không được để trống.", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                return;
+                JOptionPane.showMessageDialog(
+                        frame,
+                        "Mã sinh viên và Họ tên không được để trống.",
+                        "Lỗi",
+                        JOptionPane.ERROR_MESSAGE
+                );                return;
             }
         }catch (IllegalArgumentException e){
             JOptionPane.showMessageDialog((Component) this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
