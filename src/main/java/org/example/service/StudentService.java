@@ -1,0 +1,63 @@
+package org.example.service;
+//kiểm tra dữ liệu cơ bản trước khi gọi DAO:
+
+import org.example.dao.StudentDAO;
+import org.example.model.Student;
+
+import java.sql.SQLException;
+import java.util.List;
+public class StudentService {
+    private final StudentDAO studentDAO = new StudentDAO();
+
+    public List<Student> findAll() throws SQLException {
+        return studentDAO.findAll();
+    }
+
+    // Tìm kiếm sinh viên theo mã hoặc tên
+    public List<Student> search(String keyword) throws SQLException {
+        return studentDAO.search(keyword == null ? "" : keyword.trim());
+    }
+    // Thêm một sinh viên mới
+    public void add(Student student) throws SQLException {
+        validate(student);
+        studentDAO.insert(student);
+    }
+    // Cập nhật thông tin sinh viên
+    public void update(Student student) throws SQLException {
+        validate(student);
+        if (student.getStudentId() <= 0) {
+            throw new IllegalArgumentException("ID sinh viên không hợp lệ.");
+        }
+        studentDAO.update(student);
+    }
+    // Xóa một sinh viên theo ID
+    public void delete(int studentId) throws SQLException {
+        if (studentId <= 0) {
+            throw new IllegalArgumentException("ID sinh viên không hợp lệ.");
+        }
+        studentDAO.deleteById(studentId);
+    }
+
+    // Hàm kiểm tra dữ liệu sinh viên trước khi thêm hoặc sửa
+    private void validate(Student student) {
+        if (student == null) {
+            throw new IllegalArgumentException("Thông tin sinh viên không được để trống.");
+        }
+        if (student.getStudentCode() == null || student.getStudentCode().isBlank()) {
+            throw new IllegalArgumentException("Mã sinh viên không được để trống.");
+        }
+        if (student.getFullName() == null || student.getFullName().isBlank()) {
+            throw new IllegalArgumentException("Họ tên không được để trống.");
+        }
+
+        String dob = student.getDateOfBirth();
+        if (dob != null && !dob.isBlank()) {
+            try {
+                java.time.LocalDate.parse(dob);
+            } catch (java.time.format.DateTimeParseException e) {
+                throw new IllegalArgumentException("Ngày sinh phải theo định dạng yyyy-MM-dd.");
+            }
+        }
+    }
+
+}

@@ -64,7 +64,7 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
     }
 
     //Hàm load danh sách sinh viên
-    private void loadStudents() {
+    void loadStudents() {
         try {
             showStudents(studentDAO.findAll());
         } catch (SQLException e) {
