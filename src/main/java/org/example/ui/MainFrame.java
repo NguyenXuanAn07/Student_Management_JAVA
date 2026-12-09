@@ -1,4 +1,5 @@
 package org.example.ui;
+import org.example.service.GradeService;
 import org.example.service.StudentService;
 
 import org.example.dao.StudentDAO;
@@ -10,7 +11,9 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
-public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent {
+public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent, addGrade {
+    // Service để truy xuất dữ liệu sinh viên và điểm từ database
+    private final GradeService gradeService = new GradeService();
     private final StudentService studentService = new StudentService();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"ID", "Mã SV", "Họ tên", "Ngày sinh", "Giới tính", "Email", "Điện thoại", "Mã khoa"},
@@ -66,6 +69,11 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         JButton deleteButton = new JButton("Xóa sinh viên");
         panel.add(deleteButton);
         deleteButton.addActionListener(e -> deleteSelectedStudent(this));
+
+        // Thêm nút thêm điểm
+        JButton addGradeButton = new JButton("Thêm điểm");
+        panel.add(addGradeButton);
+        addGradeButton.addActionListener(e -> addGrade(this, gradeService));
         return panel;
 
     }

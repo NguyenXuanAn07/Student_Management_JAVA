@@ -2,6 +2,8 @@ package org.example.service;
 
 import org.example.dao.GradeDAO;
 import org.example.model.Grade;
+import org.example.model.Student;
+import org.example.model.Subject;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -64,5 +66,17 @@ public class GradeService {
                 || grade.getScore().compareTo(new java.math.BigDecimal("10")) > 0)) {
             throw new IllegalArgumentException("Điểm phải nằm trong khoảng 0 đến 10.");
         }
+    }
+
+    // Lấy tất cả các sinh viên từ database
+    private final StudentService studentService = new StudentService();
+    private final SubjectService subjectService = new SubjectService();
+
+    // Lấy tất cả các sinh viên từ database
+    public List<Student> findAllStudents() throws SQLException {
+        return studentService.findAll();
+    }
+    public List<Subject> findAllSubjects() throws SQLException {
+        return subjectService.findAll();
     }
 }

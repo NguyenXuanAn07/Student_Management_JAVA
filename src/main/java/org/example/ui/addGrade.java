@@ -1,0 +1,82 @@
+package org.example.ui;
+
+import org.example.model.Grade;
+import org.example.model.Student;
+import org.example.model.Subject;
+import org.example.service.GradeService;
+
+import javax.swing.*;
+import java.awt.*;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+
+interface addGrade {
+    default void addGrade(MainFrame frame, GradeService gradeService) {
+        JComboBox<Student> studentBox = new JComboBox<>();
+        JComboBox<Subject> subjectBox = new JComboBox<>();
+        JTextField semesterField = new JTextField("1");
+        JTextField yearField = new JTextField();
+        JTextField scoreField = new JTextField();
+
+        try {
+            for (Student student : gradeService.findAllStudents()) {
+                studentBox.addItem(student);
+            }
+            for (Subject subject : gradeService.findAllSubjects()) {
+                subjectBox.addItem(subject);
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    frame, "Không tải được sinh viên/môn học: " + e.getMessage(),
+                    "Lỗi database", JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Sinh viên:"));
+        form.add(studentBox);
+        form.add(new JLabel("Môn học:"));
+        form.add(subjectBox);
+        form.add(new JLabel("Học kỳ:"));
+        form.add(semesterField);
+        form.add(new JLabel("Năm học (vd 2026-2027):"));
+        form.add(yearField);
+        form.add(new JLabel("Điểm (0-10):"));
+        form.add(scoreField);
+
+        int result = JOptionPane.showConfirmDialog(
+                frame, form, "Thêm điểm", JOptionPane.OK_CANCEL_OPTION
+        );
+        if (result != JOptionPane.OK_OPTION) return;
+
+        try {
+            Student student = (Student) studentBox.getSelectedItem();
+            Subject subject = (Subject) subjectBox.getSelectedItem();
+
+            if (student == null || subject == null) {
+                throw new IllegalArgumentException("Chọn sinh viên và môn học.");
+            }
+
+            String scoreText = scoreField.getText().trim();
+            BigDecimal score = scoreText.isEmpty() ? null : new BigDecimal(scoreText);
+
+            Grade grade = new Grade(
+                    0,
+                    student.getStudentId(),
+                    subject.getSubjectId(),
+                    semesterField.getText().trim(),
+                    yearField.getText().trim(),
+                    score
+            );
+
+            gradeService.add(grade);
+            JOptionPane.showMessageDialog(frame, "Đã thêm điểm.");
+        } catch (SQLException | IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    frame, e.getMessage(), "Không thêm được điểm",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+}
