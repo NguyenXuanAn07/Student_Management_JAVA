@@ -2,6 +2,7 @@ package org.example.dao;
 import java.sql.*;
 
 import org.example.DatabaseConfig;
+import org.example.model.Department;
 import org.example.model.Student;
 
 import java.util.ArrayList;
@@ -182,5 +183,29 @@ public class StudentDAO {
         }
 
         return null;
+    }
+
+    //Lấy tất cả khoa từ database
+    public List<Department> findAllDepartments() throws SQLException {
+        String sql = "SELECT department_id, department_code, department_name FROM departments ORDER BY department_id";
+
+        List<Department> departments = new ArrayList<>();
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                int departmentId = resultSet.getInt("department_id");
+                String departmentName = resultSet.getString("department_name");
+
+                Department department = new Department(
+                        resultSet.getInt("department_id"),
+                        resultSet.getString("department_code"),
+                        resultSet.getString("department_name")
+                );
+                departments.add(department);
+            }
+        }
+        return departments;
     }
 }
