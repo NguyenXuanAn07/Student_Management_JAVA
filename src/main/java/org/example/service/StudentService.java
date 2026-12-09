@@ -3,6 +3,7 @@ package org.example.service;
 
 import org.example.exception.StudentValidationException;
 
+import org.example.model.Department;
 import org.example.dao.StudentDAO;
 import org.example.model.Student;
 
@@ -66,6 +67,11 @@ public class StudentService {
                 );
             }
         }
+    }
+
+    //Lấy tất cả các khoa từ database
+    public List<Department> findAllDepartments() throws SQLException {
+        return studentDAO.findAllDepartments();
     }
 
 }
