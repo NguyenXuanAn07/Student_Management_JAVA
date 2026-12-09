@@ -10,8 +10,8 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
-interface addGrade {
-    default void addGrade(MainFrame frame, GradeService gradeService) {
+public interface addGrade {
+    default void addGrade(Component parent, GradeService gradeService, Runnable onSaved) {
         JComboBox<Student> studentBox = new JComboBox<>();
         JComboBox<Subject> subjectBox = new JComboBox<>();
         JTextField semesterField = new JTextField("1");
@@ -27,7 +27,7 @@ interface addGrade {
             }
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(
-                    frame, "Không tải được sinh viên/môn học: " + e.getMessage(),
+                    parent, "Không tải được sinh viên/môn học: " + e.getMessage(),
                     "Lỗi database", JOptionPane.ERROR_MESSAGE
             );
             return;
@@ -46,7 +46,7 @@ interface addGrade {
         form.add(scoreField);
 
         int result = JOptionPane.showConfirmDialog(
-                frame, form, "Thêm điểm", JOptionPane.OK_CANCEL_OPTION
+                parent, form, "Thêm điểm", JOptionPane.OK_CANCEL_OPTION
         );
         if (result != JOptionPane.OK_OPTION) return;
 
@@ -71,10 +71,12 @@ interface addGrade {
             );
 
             gradeService.add(grade);
-            JOptionPane.showMessageDialog(frame, "Đã thêm điểm.");
+            if (onSaved != null) {
+                onSaved.run();
+            }
         } catch (SQLException | IllegalArgumentException e) {
             JOptionPane.showMessageDialog(
-                    frame, e.getMessage(), "Không thêm được điểm",
+                    parent, e.getMessage(), "Không thêm được điểm",
                     JOptionPane.ERROR_MESSAGE
             );
         }

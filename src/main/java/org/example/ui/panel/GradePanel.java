@@ -3,13 +3,13 @@ package org.example.ui.panel;
 
 import org.example.model.Grade;
 import org.example.service.GradeService;
-
+import org.example.ui.addGrade;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.sql.SQLException;
 
-public class GradePanel extends JPanel {
+public class GradePanel extends JPanel implements addGrade {
     private final GradeService gradeService = new GradeService();
 
     // Model để hiển thị dữ liệu điểm trong bảng
@@ -25,11 +25,16 @@ public class GradePanel extends JPanel {
 
     public GradePanel() {
         setLayout(new BorderLayout(8, 8));
+        JButton addButton = new JButton("Thêm điểm");
+        add(addButton, BorderLayout.NORTH);
+        addButton.addActionListener(e ->
+                addGrade(this, gradeService, this::loadGrades)
+        );
         add(new JScrollPane(new JTable(model)), BorderLayout.CENTER);
         loadGrades();
     }
 
-    private void loadGrades() {
+    void loadGrades() {
         try {
             model.setRowCount(0);
             for (Grade grade : gradeService.findAll()) {
