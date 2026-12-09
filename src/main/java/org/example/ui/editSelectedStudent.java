@@ -1,7 +1,7 @@
 package org.example.ui;
 
 import org.example.exception.StudentValidationException;
-
+import org.example.model.Department;
 import org.example.model.Student;
 
 import javax.swing.*;
@@ -35,28 +35,37 @@ interface editSelectedStudent {
         }
     }
 
-    private void showStudentForm(MainFrame frame, Student original) {
+    private void showStudentForm(MainFrame frame, Student original)
+            throws SQLException {
         JTextField codeField = new JTextField(original.getStudentCode());
         JTextField nameField = new JTextField(original.getFullName());
         JTextField dobField = new JTextField(
                 original.getDateOfBirth() == null ? "" : original.getDateOfBirth()
         );
-        JComboBox<String> genderField =
+        JComboBox<String> genderBox =
                 new JComboBox<>(new String[]{"", "Nam", "Nữ", "Khác"});
-        genderField.setSelectedItem(
+        genderBox.setSelectedItem(
                 original.getGender() == null ? "" : original.getGender()
         );
+
         JTextField emailField = new JTextField(
                 original.getEmail() == null ? "" : original.getEmail()
         );
         JTextField phoneField = new JTextField(
                 original.getPhone() == null ? "" : original.getPhone()
         );
-        JComboBox<String> departmentField =
-                new JComboBox<>(new String[]{"", "1", "2"});
+        JComboBox<Department> departmentBox = new JComboBox<>();
+        departmentBox.addItem(null);
 
-        if (original.getDepartmentId() != null) {
-            departmentField.setSelectedItem(original.getDepartmentId().toString());
+        for (Department department
+                : frame.getStudentService().findAllDepartments()) {
+            departmentBox.addItem(department);
+
+            if (original.getDepartmentId() != null
+                    && department.getDepartmentId()
+                    == original.getDepartmentId()) {
+                departmentBox.setSelectedItem(department);
+            }
         }
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
@@ -67,50 +76,47 @@ interface editSelectedStudent {
         form.add(new JLabel("Ngày sinh (yyyy-MM-dd):"));
         form.add(dobField);
         form.add(new JLabel("Giới tính:"));
-        form.add(genderField);
+        form.add(genderBox);
         form.add(new JLabel("Email:"));
         form.add(emailField);
         form.add(new JLabel("Điện thoại:"));
         form.add(phoneField);
-        form.add(new JLabel("Mã khoa (ID số):"));
-        form.add(new JLabel("Mã khoa (ID):"));
-        form.add(departmentField);
+        form.add(new JLabel("Khoa:"));
+        form.add(departmentBox);
 
         int result = JOptionPane.showConfirmDialog(
-                frame, form, "Sửa sinh viên", JOptionPane.OK_CANCEL_OPTION
+                frame,
+                form,
+                "Sửa sinh viên",
+                JOptionPane.OK_CANCEL_OPTION
         );
-        if (result != JOptionPane.OK_OPTION) return;
+
+        if (result != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        Department selectedDepartment =
+                (Department) departmentBox.getSelectedItem();
+        Integer departmentId = selectedDepartment == null
+                ? null
+                : selectedDepartment.getDepartmentId();
+
+        Student updated = new Student(
+                original.getStudentId(),
+                codeField.getText().trim(),
+                nameField.getText().trim(),
+                emptyToNull(dobField.getText()),
+                emptyToNull((String) genderBox.getSelectedItem()),
+                emptyToNull(emailField.getText()),
+                emptyToNull(phoneField.getText()),
+                departmentId
+        );
 
         try {
-            String dob = dobField.getText().trim();
-            String department = departmentField.getSelectedItem() == null ? "" : departmentField.getSelectedItem().toString().trim();
-            String code = codeField.getText().trim();
-            String name = nameField.getText().trim();
-
-            if (code.isBlank() || name.isBlank()) {
-                JOptionPane.showMessageDialog(
-                        frame, "Mã sinh viên và họ tên không được để trống."
-                );
-                return;
-            }
-
-            Student updatedStu = new Student(
-                    original.getStudentId(),
-                    code,
-                    name,
-                    dob.isEmpty() ? null : dob,
-                    genderField.getSelectedItem() == null
-                            || genderField.getSelectedItem().toString().isBlank()
-                            ? null
-                            : genderField.getSelectedItem().toString(),
-                    emptyToNull(emailField.getText()),
-                    emptyToNull(phoneField.getText()),
-                    department.isEmpty() ? null : Integer.valueOf(department)
-            );
-
-            frame.getStudentService().update(updatedStu);
+            frame.getStudentService().update(updated);
             frame.loadStudents();
 
+            JOptionPane.showMessageDialog(frame, "Đã cập nhật sinh viên.");
         } catch (StudentValidationException e) {
             JOptionPane.showMessageDialog(
                     frame,
@@ -121,15 +127,17 @@ interface editSelectedStudent {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(
                     frame,
-                    "Lỗi database: " + e.getMessage(),
-                    "Lỗi",
+                    "Không sửa được sinh viên: " + e.getMessage(),
+                    "Lỗi database",
                     JOptionPane.ERROR_MESSAGE
             );
         }
     }
 
     private String emptyToNull(String value) {
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }

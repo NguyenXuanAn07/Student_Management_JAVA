@@ -4,6 +4,9 @@ import org.example.exception.StudentValidationException;
 
 import org.example.model.Student;
 
+import org.example.model.Department;
+import java.util.List;
+
 import javax.swing.*;
 import java.awt.*;
 import java.sql.SQLException;
@@ -17,8 +20,24 @@ interface addStudent  {
                 new JComboBox<>(new String[]{"", "Nam", "Nữ", "Khác"});
         JTextField emailField = new JTextField();
         JTextField phoneField = new JTextField();
-        JComboBox<String> departmentField =
-                new JComboBox<>(new String[]{"", "1", "2"});
+        JComboBox<Department> departmentBox = new JComboBox<>();
+
+        // Tải khoa từ database để người dùng chọn theo tên.
+        departmentBox.addItem(null);
+        try {
+            for (Department department
+                    : frame.getStudentService().findAllDepartments()) {
+                departmentBox.addItem(department);
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Không tải được danh sách khoa: " + e.getMessage(),
+                    "Lỗi database",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Mã sinh viên:"));
@@ -34,7 +53,7 @@ interface addStudent  {
         form.add(new JLabel("Điện thoại:"));
         form.add(phoneField);
         form.add(new JLabel("Mã khoa (có thể bỏ trống):"));
-        form.add(departmentField);
+        form.add(departmentBox);
 
         int result = JOptionPane.showConfirmDialog(
                 frame, form, "Thêm sinh viên", JOptionPane.OK_CANCEL_OPTION
@@ -43,23 +62,21 @@ interface addStudent  {
 
         try{
             String dob = dobField.getText().trim();
-            String departmentIdText = departmentField.getSelectedItem() == null ? "" : departmentField.getSelectedItem().toString().trim();
+            Department selectedDepartment = (Department) departmentBox.getSelectedItem();
+            Integer departmentId = selectedDepartment != null ? selectedDepartment.getDepartmentId() : null;
 
             Student student = new Student(
                     0,
                     codeField.getText().trim(),
                     nameField.getText().trim(),
-                    dob.isEmpty() ? null : dob,
+                    emptyToNull(dobField.getText()),
                     genderField.getSelectedItem() == null
                             || genderField.getSelectedItem().toString().isBlank()
                             ? null
                             : genderField.getSelectedItem().toString(),
-                    emailField.getText().trim(),
-                    phoneField.getText().trim(),
-                    departmentField.getSelectedItem() == null
-                            || departmentField.getSelectedItem().toString().isBlank()
-                            ? null
-                            : Integer.valueOf(departmentField.getSelectedItem().toString())
+                    emptyToNull(emailField.getText()),
+                    emptyToNull(phoneField.getText()),
+                    departmentId
             );
             frame.getStudentService().add(student);
             frame.loadStudents();
@@ -88,5 +105,12 @@ interface addStudent  {
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+    // Hàm tiện ích để chuyển chuỗi rỗng thành null
+    private String emptyToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }
