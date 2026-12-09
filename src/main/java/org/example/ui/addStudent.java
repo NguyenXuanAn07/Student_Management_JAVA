@@ -25,8 +25,7 @@ interface addStudent  {
         // Tải khoa từ database để người dùng chọn theo tên.
         departmentBox.addItem(null);
         try {
-            for (Department department
-                    : frame.getStudentService().findAllDepartments()) {
+            for (Department department : frame.getStudentService().findAllDepartments()) {
                 departmentBox.addItem(department);
             }
         } catch (SQLException e) {
