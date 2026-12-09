@@ -41,7 +41,9 @@ interface editSelectedStudent {
         JTextField dobField = new JTextField(
                 original.getDateOfBirth() == null ? "" : original.getDateOfBirth()
         );
-        JTextField genderField = new JTextField(
+        JComboBox<String> genderField =
+                new JComboBox<>(new String[]{"", "Nam", "Nữ", "Khác"});
+        genderField.setSelectedItem(
                 original.getGender() == null ? "" : original.getGender()
         );
         JTextField emailField = new JTextField(
@@ -50,9 +52,12 @@ interface editSelectedStudent {
         JTextField phoneField = new JTextField(
                 original.getPhone() == null ? "" : original.getPhone()
         );
-        JTextField departmentField = new JTextField(
-                original.getDepartmentId() == null ? "" : original.getDepartmentId().toString()
-        );
+        JComboBox<String> departmentField =
+                new JComboBox<>(new String[]{"", "1", "2"});
+
+        if (original.getDepartmentId() != null) {
+            departmentField.setSelectedItem(original.getDepartmentId().toString());
+        }
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Mã sinh viên:"));
@@ -68,6 +73,7 @@ interface editSelectedStudent {
         form.add(new JLabel("Điện thoại:"));
         form.add(phoneField);
         form.add(new JLabel("Mã khoa (ID số):"));
+        form.add(new JLabel("Mã khoa (ID):"));
         form.add(departmentField);
 
         int result = JOptionPane.showConfirmDialog(
@@ -77,7 +83,7 @@ interface editSelectedStudent {
 
         try {
             String dob = dobField.getText().trim();
-            String department = departmentField.getText().trim();
+            String department = departmentField.getSelectedItem() == null ? "" : departmentField.getSelectedItem().toString().trim();
             String code = codeField.getText().trim();
             String name = nameField.getText().trim();
 
@@ -93,7 +99,10 @@ interface editSelectedStudent {
                     code,
                     name,
                     dob.isEmpty() ? null : dob,
-                    emptyToNull(genderField.getText()),
+                    genderField.getSelectedItem() == null
+                            || genderField.getSelectedItem().toString().isBlank()
+                            ? null
+                            : genderField.getSelectedItem().toString(),
                     emptyToNull(emailField.getText()),
                     emptyToNull(phoneField.getText()),
                     department.isEmpty() ? null : Integer.valueOf(department)

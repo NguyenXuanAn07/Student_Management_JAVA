@@ -13,10 +13,12 @@ interface addStudent  {
         JTextField codeField = new JTextField();
         JTextField nameField = new JTextField();
         JTextField dobField = new JTextField();
-        JTextField genderField = new JTextField();
+        JComboBox<String> genderField =
+                new JComboBox<>(new String[]{"", "Nam", "Nữ", "Khác"});
         JTextField emailField = new JTextField();
         JTextField phoneField = new JTextField();
-        JTextField departmentField = new JTextField();
+        JComboBox<String> departmentField =
+                new JComboBox<>(new String[]{"", "1", "2"});
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Mã sinh viên:"));
@@ -41,17 +43,23 @@ interface addStudent  {
 
         try{
             String dob = dobField.getText().trim();
-            String departmentIdText = departmentField.getText().trim();
+            String departmentIdText = departmentField.getSelectedItem() == null ? "" : departmentField.getSelectedItem().toString().trim();
 
             Student student = new Student(
                     0,
                     codeField.getText().trim(),
                     nameField.getText().trim(),
                     dob.isEmpty() ? null : dob,
-                    genderField.getText().trim(),
+                    genderField.getSelectedItem() == null
+                            || genderField.getSelectedItem().toString().isBlank()
+                            ? null
+                            : genderField.getSelectedItem().toString(),
                     emailField.getText().trim(),
                     phoneField.getText().trim(),
-                    departmentIdText.isEmpty() ? null : Integer.parseInt(departmentIdText)
+                    departmentField.getSelectedItem() == null
+                            || departmentField.getSelectedItem().toString().isBlank()
+                            ? null
+                            : Integer.valueOf(departmentField.getSelectedItem().toString())
             );
             frame.getStudentService().add(student);
             frame.loadStudents();
