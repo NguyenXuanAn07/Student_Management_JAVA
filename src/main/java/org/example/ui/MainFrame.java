@@ -2,6 +2,7 @@ package org.example.ui;
 import org.example.service.GradeService;
 import org.example.service.StudentService;
 
+import org.example.ui.panel.GradePanel;
 import org.example.dao.StudentDAO;
 import org.example.model.Student;
 
@@ -11,9 +12,8 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
-public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent, addGrade {
+public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent{
     // Service để truy xuất dữ liệu sinh viên và điểm từ database
-    private final GradeService gradeService = new GradeService();
     private final StudentService studentService = new StudentService();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"ID", "Mã SV", "Họ tên", "Ngày sinh", "Giới tính", "Email", "Điện thoại", "Mã khoa"},
@@ -35,7 +35,10 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         setLocationRelativeTo(null);
 
         add(createToolbar(), BorderLayout.NORTH);
-        add(new JScrollPane(studentTable), BorderLayout.CENTER);
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Sinh viên", new JScrollPane(studentTable));
+        tabs.addTab("Điểm", new GradePanel());
+        add(tabs, BorderLayout.CENTER);
 
         loadStudents();
     }
@@ -70,10 +73,6 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         panel.add(deleteButton);
         deleteButton.addActionListener(e -> deleteSelectedStudent(this));
 
-        // Thêm nút thêm điểm
-        JButton addGradeButton = new JButton("Thêm điểm");
-        panel.add(addGradeButton);
-        addGradeButton.addActionListener(e -> addGrade(this, gradeService));
         return panel;
 
     }

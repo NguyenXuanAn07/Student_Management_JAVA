@@ -1,0 +1,4 @@
+db.url=jdbc:mysql://localhost:3306/student_mgmt?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+db.username=root
+db.password=YOUR_LOCAL_MYSQL_PASSWORD
+db.pool.size=5
