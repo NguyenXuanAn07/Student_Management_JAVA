@@ -5,6 +5,8 @@ import org.example.model.Grade;
 import org.example.model.Student;
 import org.example.model.Subject;
 import org.example.service.GradeService;
+import org.example.service.StudentService;
+import org.example.service.SubjectService;
 
 import javax.swing.*;
 import java.awt.*;
@@ -12,6 +14,8 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 
 public interface addGrade  {
+    public StudentService studentService = new StudentService();
+    public SubjectService subjectService = new SubjectService();
     default void addGrade(Component parent, GradeService gradeService, Runnable onSaved) {
         JComboBox<Student> studentBox = new JComboBox<>();
         JComboBox<Subject> subjectBox = new JComboBox<>();
@@ -20,10 +24,10 @@ public interface addGrade  {
         JTextField scoreField = new JTextField();
 
         try {
-            for (Student student : gradeService.findAllStudents()) {
+            for (Student student : studentService.findAll()) {
                 studentBox.addItem(student);
             }
-            for (Subject subject : gradeService.findAllSubjects()) {
+            for (Subject subject : subjectService.findAllSubjects()) {
                 subjectBox.addItem(subject);
             }
         } catch (SQLException e) {

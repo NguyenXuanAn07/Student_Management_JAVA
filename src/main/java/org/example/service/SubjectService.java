@@ -14,7 +14,7 @@ public class SubjectService {
     private final SubjectDAO subjectDAO = new SubjectDAO();
 
     //  Lấy tất cả các môn học từ database
-    public List<Subject> findAll() throws SQLException {
+    public List<Subject> findAllSubjects() throws SQLException {
         return subjectDAO.findAll();
     }
 
