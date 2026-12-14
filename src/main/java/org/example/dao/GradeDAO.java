@@ -111,5 +111,36 @@ public class GradeDAO {
         }
     }
 
+    // Tìm kiếm điểm theo ID
+    public Grade findById(int gradeId) throws SQLException {
+        String sql = """
+            SELECT grade_id, student_id, subject_id,
+                   semester, academic_year, score
+            FROM grades
+            WHERE grade_id = ?
+            """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, gradeId);
+
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+
+                return new Grade(
+                        result.getInt("grade_id"),
+                        result.getInt("student_id"),
+                        result.getInt("subject_id"),
+                        result.getString("semester"),
+                        result.getString("academic_year"),
+                        result.getBigDecimal("score")
+                );
+            }
+        }
+    }
+
 
 }

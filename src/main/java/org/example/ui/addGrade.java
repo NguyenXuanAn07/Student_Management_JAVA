@@ -1,5 +1,6 @@
 package org.example.ui;
 
+import org.example.exception.GradeValidationException;
 import org.example.model.Grade;
 import org.example.model.Student;
 import org.example.model.Subject;
@@ -10,7 +11,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
-public interface addGrade {
+public interface addGrade  {
     default void addGrade(Component parent, GradeService gradeService, Runnable onSaved) {
         JComboBox<Student> studentBox = new JComboBox<>();
         JComboBox<Subject> subjectBox = new JComboBox<>();
@@ -78,6 +79,11 @@ public interface addGrade {
             JOptionPane.showMessageDialog(
                     parent, e.getMessage(), "Không thêm được điểm",
                     JOptionPane.ERROR_MESSAGE
+            );
+        } catch (GradeValidationException e) {
+            JOptionPane.showMessageDialog(
+                    parent, e.getMessage(), "Dữ liệu không hợp lệ",
+                    JOptionPane.WARNING_MESSAGE
             );
         }
     }

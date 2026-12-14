@@ -79,4 +79,8 @@ public class GradeService {
     public List<Subject> findAllSubjects() throws SQLException {
         return subjectService.findAll();
     }
+
+    public Grade findById(int gradeId) throws SQLException {
+        return gradeDAO.findById(gradeId);
+    }
 }
