@@ -1,6 +1,7 @@
 package org.example.service;
 //kiểm tra dữ liệu cơ bản trước khi gọi DAO:
 
+import org.example.exception.StudentIdValidationException;
 import org.example.exception.StudentValidationException;
 
 import org.example.model.Department;
@@ -29,14 +30,14 @@ public class StudentService {
     public void update(Student student) throws SQLException {
         validate(student);
         if (student.getStudentId() <= 0) {
-            throw new IllegalArgumentException("ID sinh viên không hợp lệ.");
+            throw new StudentIdValidationException("ID sinh viên không hợp lệ.");
         }
         studentDAO.update(student);
     }
     // Xóa một sinh viên theo ID
     public void delete(int studentId) throws SQLException {
         if (studentId <= 0) {
-            throw new IllegalArgumentException("ID sinh viên không hợp lệ.");
+            throw new StudentIdValidationException("ID sinh viên không hợp lệ.");
         }
         studentDAO.deleteById(studentId);
     }

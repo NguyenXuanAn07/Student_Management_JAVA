@@ -1,4 +1,5 @@
 package org.example.service;
+import org.example.exception.GradeIdValidationException;
 import org.example.exception.GradeValidationException;
 import org.example.dao.GradeDAO;
 import org.example.model.Grade;
@@ -28,7 +29,7 @@ public class GradeService {
         validate(grade);
 
         if (grade.getGradeId() <= 0) {
-            throw new IllegalArgumentException("ID điểm không hợp lệ.");
+            throw new GradeIdValidationException("ID điểm không hợp lệ.");
         }
 
         gradeDAO.update(grade);
@@ -37,7 +38,7 @@ public class GradeService {
     // Xóa một điểm theo ID
     public void delete(int gradeId) throws SQLException {
         if (gradeId <= 0) {
-            throw new IllegalArgumentException("ID điểm không hợp lệ.");
+            throw new GradeIdValidationException("ID điểm không hợp lệ.");
         }
 
         gradeDAO.deleteById(gradeId);
@@ -71,14 +72,6 @@ public class GradeService {
     // Lấy tất cả các sinh viên từ database
     private final StudentService studentService = new StudentService();
     private final SubjectService subjectService = new SubjectService();
-
-    // Lấy tất cả các sinh viên từ database
-    public List<Student> findAllStudents() throws SQLException {
-        return studentService.findAll();
-    }
-    public List<Subject> findAllSubjects() throws SQLException {
-        return subjectService.findAll();
-    }
 
     public Grade findById(int gradeId) throws SQLException {
         return gradeDAO.findById(gradeId);
