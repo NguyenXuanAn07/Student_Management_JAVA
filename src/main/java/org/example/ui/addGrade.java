@@ -13,10 +13,14 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
-public interface addGrade  {
-    public StudentService studentService = new StudentService();
-    public SubjectService subjectService = new SubjectService();
-    default void addGrade(Component parent, GradeService gradeService, Runnable onSaved) {
+public interface addGrade {
+    default void addGrade(
+            Component parent,
+            GradeService gradeService,
+            StudentService studentService,
+            SubjectService subjectService,
+            Runnable onSaved
+    ) {
         JComboBox<Student> studentBox = new JComboBox<>();
         JComboBox<Subject> subjectBox = new JComboBox<>();
         JTextField semesterField = new JTextField("1");
@@ -27,13 +31,16 @@ public interface addGrade  {
             for (Student student : studentService.findAll()) {
                 studentBox.addItem(student);
             }
+
             for (Subject subject : subjectService.findAllSubjects()) {
                 subjectBox.addItem(subject);
             }
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(
-                    parent, "Không tải được sinh viên/môn học: " + e.getMessage(),
-                    "Lỗi database", JOptionPane.ERROR_MESSAGE
+                    parent,
+                    "Không tải được sinh viên hoặc môn học: " + e.getMessage(),
+                    "Lỗi database",
+                    JOptionPane.ERROR_MESSAGE
             );
             return;
         }
@@ -45,26 +52,34 @@ public interface addGrade  {
         form.add(subjectBox);
         form.add(new JLabel("Học kỳ:"));
         form.add(semesterField);
-        form.add(new JLabel("Năm học (vd 2026-2027):"));
+        form.add(new JLabel("Năm học (ví dụ 2026-2027):"));
         form.add(yearField);
-        form.add(new JLabel("Điểm (0-10):"));
+        form.add(new JLabel("Điểm (0-10, có thể để trống):"));
         form.add(scoreField);
 
         int result = JOptionPane.showConfirmDialog(
-                parent, form, "Thêm điểm", JOptionPane.OK_CANCEL_OPTION
+                parent,
+                form,
+                "Thêm điểm",
+                JOptionPane.OK_CANCEL_OPTION
         );
-        if (result != JOptionPane.OK_OPTION) return;
+
+        if (result != JOptionPane.OK_OPTION) {
+            return;
+        }
 
         try {
             Student student = (Student) studentBox.getSelectedItem();
             Subject subject = (Subject) subjectBox.getSelectedItem();
 
             if (student == null || subject == null) {
-                throw new IllegalArgumentException("Chọn sinh viên và môn học.");
+                throw new IllegalArgumentException("Hãy chọn sinh viên và môn học.");
             }
 
             String scoreText = scoreField.getText().trim();
-            BigDecimal score = scoreText.isEmpty() ? null : new BigDecimal(scoreText);
+            BigDecimal score = scoreText.isEmpty()
+                    ? null
+                    : new BigDecimal(scoreText);
 
             Grade grade = new Grade(
                     0,
@@ -76,18 +91,32 @@ public interface addGrade  {
             );
 
             gradeService.add(grade);
+
             if (onSaved != null) {
                 onSaved.run();
             }
-        } catch (SQLException | IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(
-                    parent, e.getMessage(), "Không thêm được điểm",
-                    JOptionPane.ERROR_MESSAGE
-            );
+
+            JOptionPane.showMessageDialog(parent, "Đã thêm điểm.");
         } catch (GradeValidationException e) {
             JOptionPane.showMessageDialog(
-                    parent, e.getMessage(), "Dữ liệu không hợp lệ",
+                    parent,
+                    e.getMessage(),
+                    "Dữ liệu không hợp lệ",
                     JOptionPane.WARNING_MESSAGE
+            );
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    parent,
+                    "Kiểm tra dữ liệu nhập: " + e.getMessage(),
+                    "Dữ liệu không hợp lệ",
+                    JOptionPane.WARNING_MESSAGE
+            );
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    parent,
+                    "Không thêm được điểm: " + e.getMessage(),
+                    "Lỗi database",
+                    JOptionPane.ERROR_MESSAGE
             );
         }
     }
