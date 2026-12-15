@@ -14,10 +14,13 @@ public class GradeDAO {
     // Lấy tất cả các điểm từ database
     public List<Grade> findAll() throws SQLException {
         String sql = """
-                SELECT grade_id, student_id, subject_id,
-                       semester, academic_year, score
-                FROM grades
-                ORDER BY grade_id
+                SELECT g.grade_id, g.student_id, s.student_code, s.full_name,
+                                        g.subject_id, sub.subject_code, sub.subject_name,
+                                        g.semester, g.academic_year, g.score
+                                 FROM grades g
+                                 JOIN students s ON s.student_id = g.student_id
+                                 JOIN subjects sub ON sub.subject_id = g.subject_id
+                                 ORDER BY g.grade_id
                 """;
 
         List<Grade> grades = new ArrayList<>();
