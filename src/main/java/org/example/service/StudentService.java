@@ -1,8 +1,8 @@
 package org.example.service;
 //kiểm tra dữ liệu cơ bản trước khi gọi DAO:
 
-import org.example.exception.StudentIdValidationException;
-import org.example.exception.StudentValidationException;
+import org.example.exception.StudentException.StudentIdValidationException;
+import org.example.exception.StudentException.StudentBaseException;
 
 import org.example.model.Department;
 import org.example.dao.StudentDAO;
@@ -49,13 +49,13 @@ public class StudentService {
     // Hàm kiểm tra dữ liệu sinh viên trước khi thêm hoặc sửa
     private void validate(Student student) {
         if (student == null) {
-            throw new StudentValidationException("Thông tin sinh viên không được để trống.");
+            throw new StudentBaseException("Thông tin sinh viên không được để trống.");
         }
         if (student.getStudentCode() == null || student.getStudentCode().isBlank()) {
-            throw new StudentValidationException("Mã sinh viên không được để trống.");
+            throw new StudentBaseException("Mã sinh viên không được để trống.");
         }
         if (student.getFullName() == null || student.getFullName().isBlank()) {
-            throw new StudentValidationException("Họ tên không được để trống.");
+            throw new StudentBaseException("Họ tên không được để trống.");
         }
 
         String dob = student.getDateOfBirth();
@@ -63,7 +63,7 @@ public class StudentService {
             try {
                 java.time.LocalDate.parse(dob);
             } catch (java.time.format.DateTimeParseException e) {
-                throw new StudentValidationException(
+                throw new StudentBaseException(
                         "Ngày sinh phải theo định dạng yyyy-MM-dd."
                 );
             }

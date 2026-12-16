@@ -37,4 +37,54 @@ public class SubjectDAO {
 
         return subjects;
     }
+
+    // Thêm một môn học mới vào database
+    public boolean insert(Subject subject) throws SQLException {
+        String sql = """
+            INSERT INTO subjects (subject_code, subject_name, credits)
+            VALUES (?, ?, ?)
+            """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, subject.getSubjectCode());
+            statement.setString(2, subject.getSubjectName());
+            statement.setInt(3, subject.getCredits());
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    // Cập nhật thông tin môn học trong database
+    public boolean update(Subject subject) throws SQLException {
+        String sql = """
+            
+                UPDATE subjects
+            SET subject_code = ?, subject_name = ?, credits = ?
+            WHERE subject_id = ?
+            """ ;
+        try(Connection connection = DatabaseConfig.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, subject.getSubjectCode());
+            statement.setString(2, subject.getSubjectName());
+            statement.setInt(3, subject.getCredits());
+            statement.setInt(4, subject.getSubjectId());
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    // Xóa một môn học theo ID
+    public boolean deleteById(int subjectId) throws SQLException {
+        String sql = "DELETE FROM subjects WHERE subject_id = ?";
+        try(Connection connection = DatabaseConfig.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, subjectId);
+
+            return statement.executeUpdate() == 1;
+        }
+    }
 }

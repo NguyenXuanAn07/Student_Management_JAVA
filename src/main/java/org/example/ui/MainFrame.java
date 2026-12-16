@@ -12,6 +12,9 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.example.ui.panel.SubjectPanel;
+import org.example.ui.panel.GradePanel;
+
 public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent{
     // Service để truy xuất dữ liệu sinh viên và điểm từ database
     private final StudentService studentService = new StudentService();
@@ -37,6 +40,7 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         add(createToolbar(), BorderLayout.NORTH);
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Sinh viên", new JScrollPane(studentTable));
+        tabs.addTab("Môn học", new SubjectPanel());
         tabs.addTab("Điểm", new GradePanel());
         add(tabs, BorderLayout.CENTER);
 

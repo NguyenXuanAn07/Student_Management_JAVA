@@ -1,9 +1,8 @@
 package org.example.service;
 
 import org.example.dao.SubjectDAO;
-import org.example.model.Subject;
-
-import org.example.model.Student;
+import org.example.exception.SubjectException.SubjectCodeValidationException;
+import org.example.exception.SubjectException.SubjectNameValidationException;
 import org.example.model.Subject;
 
 import java.sql.SQLException;
@@ -17,6 +16,47 @@ public class SubjectService {
     public List<Subject> findAllSubjects() throws SQLException {
         return subjectDAO.findAll();
     }
+
+    // Thêm một môn học mới
+    public void add(Subject subject) throws SQLException {
+        validate(subject);
+        subjectDAO.insert(subject);
+    }
+
+    // Cập nhật thông tin môn học
+    public void update(Subject subject) throws SQLException {
+        validate(subject);
+
+        if (subject.getSubjectId() <= 0) {
+            throw new SubjectValidationException("ID môn học không hợp lệ.");
+        }
+
+        subjectDAO.update(subject);
+    }
+
+    public void delete(int subjectId) throws SQLException {
+        if (subjectId <= 0) {
+            throw new SubjectValidationException("ID môn học không hợp lệ.");
+        }
+
+        subjectDAO.deleteById(subjectId);
+    }
+
+    private void validate(Subject subject) {
+        if (subject == null) {
+            throw new SubjectValidationException("Thông tin môn học không được để trống.");
+        }
+        if (subject.getSubjectCode() == null || subject.getSubjectCode().isBlank()) {
+            throw new SubjectCodeValidationException("Mã môn không được để trống.");
+        }
+        if (subject.getSubjectName() == null || subject.getSubjectName().isBlank()) {
+            throw new SubjectNameValidationException("Tên môn không được để trống.");
+        }
+        if (subject.getCredits() < 1 || subject.getCredits() > 30) {
+            throw new SubjectValidationException("Số tín chỉ phải từ 1 đến 30.");
+        }
+    }
+}
 
 
 }

@@ -1,10 +1,8 @@
 package org.example.service;
-import org.example.exception.GradeIdValidationException;
-import org.example.exception.GradeValidationException;
+import org.example.exception.GradeException.GradeIdValidationException;
+import org.example.exception.GradeException.GradeBaseException;
 import org.example.dao.GradeDAO;
 import org.example.model.Grade;
-import org.example.model.Student;
-import org.example.model.Subject;
 import org.example.model.GradeRow;
 import java.sql.SQLException;
 import java.util.List;
@@ -47,25 +45,25 @@ public class GradeService {
     // Tìm kiếm điểm theo ID
     private void validate(Grade grade) {
         if (grade == null) {
-            throw new GradeValidationException("Thông tin điểm không được để trống.");
+            throw new GradeBaseException("Thông tin điểm không được để trống.");
         }
 
         if (grade.getStudentId() <= 0 || grade.getSubjectId() <= 0) {
-            throw new GradeValidationException("Hãy chọn sinh viên và môn học.");
+            throw new GradeBaseException("Hãy chọn sinh viên và môn học.");
         }
 
         if (grade.getSemester() == null || grade.getSemester().isBlank()) {
-            throw new GradeValidationException("Học kỳ không được để trống.");
+            throw new GradeBaseException("Học kỳ không được để trống.");
         }
 
         if (grade.getAcademicYear() == null || grade.getAcademicYear().isBlank()) {
-            throw new GradeValidationException("Năm học không được để trống.");
+            throw new GradeBaseException("Năm học không được để trống.");
         }
 
         if (grade.getScore() != null
                 && (grade.getScore().signum() < 0
                 || grade.getScore().compareTo(new java.math.BigDecimal("10")) > 0)) {
-            throw new GradeValidationException("Điểm phải nằm trong khoảng 0 đến 10.");
+            throw new GradeBaseException("Điểm phải nằm trong khoảng 0 đến 10.");
         }
     }
 

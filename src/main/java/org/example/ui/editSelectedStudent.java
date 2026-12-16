@@ -1,6 +1,6 @@
 package org.example.ui;
 
-import org.example.exception.StudentValidationException;
+import org.example.exception.StudentException.StudentBaseException;
 import org.example.model.Department;
 import org.example.model.Student;
 
@@ -117,7 +117,7 @@ interface editSelectedStudent {
             frame.loadStudents();
 
             JOptionPane.showMessageDialog(frame, "Đã cập nhật sinh viên.");
-        } catch (StudentValidationException e) {
+        } catch (StudentBaseException e) {
             JOptionPane.showMessageDialog(
                     frame,
                     e.getMessage(),

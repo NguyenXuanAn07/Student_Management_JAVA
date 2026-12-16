@@ -1,11 +1,10 @@
 package org.example.ui;
 
-import org.example.exception.StudentValidationException;
+import org.example.exception.StudentException.StudentBaseException;
 
 import org.example.model.Student;
 
 import org.example.model.Department;
-import java.util.List;
 
 import javax.swing.*;
 import java.awt.*;
@@ -89,7 +88,7 @@ interface addStudent  {
                         JOptionPane.ERROR_MESSAGE
                 );                return;
             }
-        }catch (StudentValidationException e) {
+        }catch (StudentBaseException e) {
             JOptionPane.showMessageDialog(
                     frame,
                     e.getMessage(),

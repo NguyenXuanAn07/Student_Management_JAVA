@@ -1,6 +1,6 @@
 package org.example.ui;
 
-import org.example.exception.GradeValidationException;
+import org.example.exception.GradeException.GradeBaseException;
 import org.example.model.Grade;
 import org.example.model.Student;
 import org.example.model.Subject;
@@ -97,7 +97,7 @@ public interface addGrade {
             }
 
             JOptionPane.showMessageDialog(parent, "Đã thêm điểm.");
-        } catch (GradeValidationException e) {
+        } catch (GradeBaseException e) {
             JOptionPane.showMessageDialog(
                     parent,
                     e.getMessage(),
