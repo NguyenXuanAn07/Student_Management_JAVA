@@ -1,8 +1,7 @@
 package org.example.service;
 
 import org.example.dao.SubjectDAO;
-import org.example.exception.SubjectException.SubjectCodeValidationException;
-import org.example.exception.SubjectException.SubjectNameValidationException;
+import org.example.exception.SubjectException.*;
 import org.example.model.Subject;
 
 import java.sql.SQLException;
@@ -28,7 +27,7 @@ public class SubjectService {
         validate(subject);
 
         if (subject.getSubjectId() <= 0) {
-            throw new SubjectValidationException("ID môn học không hợp lệ.");
+            throw new SubjectIdValidationException("ID môn học không hợp lệ.");
         }
 
         subjectDAO.update(subject);
@@ -36,15 +35,20 @@ public class SubjectService {
 
     public void delete(int subjectId) throws SQLException {
         if (subjectId <= 0) {
-            throw new SubjectValidationException("ID môn học không hợp lệ.");
+            throw new SubjectIdValidationException("ID môn học không hợp lệ.");
         }
 
         subjectDAO.deleteById(subjectId);
     }
 
+    // Tìm kiếm môn học theo ID
+    public Subject findById(int subjectId) throws SQLException {
+        return subjectDAO.findById(subjectId);
+    }
+
     private void validate(Subject subject) {
         if (subject == null) {
-            throw new SubjectValidationException("Thông tin môn học không được để trống.");
+            throw new SubjectBaseException("Thông tin môn học không được để trống.");
         }
         if (subject.getSubjectCode() == null || subject.getSubjectCode().isBlank()) {
             throw new SubjectCodeValidationException("Mã môn không được để trống.");
@@ -53,10 +57,9 @@ public class SubjectService {
             throw new SubjectNameValidationException("Tên môn không được để trống.");
         }
         if (subject.getCredits() < 1 || subject.getCredits() > 30) {
-            throw new SubjectValidationException("Số tín chỉ phải từ 1 đến 30.");
+            throw new SubjectCreditValidationException("Số tín chỉ phải từ 1 đến 30.");
         }
     }
 }
 
 
-}

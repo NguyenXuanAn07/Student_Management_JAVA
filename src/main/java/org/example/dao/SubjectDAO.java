@@ -87,4 +87,29 @@ public class SubjectDAO {
             return statement.executeUpdate() == 1;
         }
     }
+
+    // Tìm kiếm môn học theo ID
+    public Subject findById(int subjectId) throws SQLException {
+        String sql = """
+            SELECT subject_id, subject_code, subject_name, credits
+            FROM subjects
+            WHERE subject_id = ?
+            """;
+        try {
+            PreparedStatement statement = DatabaseConfig.getConnection().prepareStatement(sql);
+            statement.setInt(1, subjectId);
+            ResultSet result = statement.executeQuery();
+            if (result.next()) {
+                return new Subject(
+                    result.getInt("subject_id"),
+                    result.getString("subject_code"),
+                    result.getString("subject_name"),
+                    result.getInt("credits")
+                );
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }

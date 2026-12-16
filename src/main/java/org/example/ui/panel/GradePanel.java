@@ -1,6 +1,9 @@
 package org.example.ui.panel;
 
+import org.example.exception.GradeException.GradeBaseException;
 import org.example.model.Grade;
+import org.example.model.Student;
+import org.example.model.Subject;
 import org.example.service.GradeService;
 import org.example.service.StudentService;
 import org.example.service.SubjectService;
@@ -9,6 +12,7 @@ import org.example.ui.addGrade;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 
 public class GradePanel extends JPanel implements addGrade {
@@ -121,9 +125,107 @@ public class GradePanel extends JPanel implements addGrade {
     }
 
     private void editSelectedGrade() {
+        int selectedRow = gradeTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this, "Hãy chọn dòng điểm cần sửa.");
+            return;
+        }
+
+        int modelRow = gradeTable.convertRowIndexToModel(selectedRow);
+        int gradeId = ((Number) model.getValueAt(modelRow, 0)).intValue();
+
+        try {
+            Grade original = gradeService.findById(gradeId);
+            if (original == null) {
+                JOptionPane.showMessageDialog(this, "Không tìm thấy điểm.");
+                loadGrades();
+                return;
+            }
+
+            showEditGradeForm(original);
+        } catch (SQLException e) {
+            showError("Không tải được điểm: " + e.getMessage());
+        }
+    }
+
+    // The method showEditGradeForm is incomplete in the provided snippet. It should contain the logic to display a form for editing the selected grade, similar to how the addGrade method works.
+    private void showEditGradeForm(Grade original) throws SQLException {
+        JComboBox<Student> studentBox = new JComboBox<>();
+        JComboBox<Subject> subjectBox = new JComboBox<>();
+
+        for (Student student : studentService.findAll()) {
+            studentBox.addItem(student);
+            if (student.getStudentId() == original.getStudentId()) {
+                studentBox.setSelectedItem(student);
+            }
+        }
+
+        for (Subject subject : subjectService.findAllSubjects()) {
+            subjectBox.addItem(subject);
+            if (subject.getSubjectId() == original.getSubjectId()) {
+                subjectBox.setSelectedItem(subject);
+            }
+        }
+
+        JTextField semesterField = new JTextField(original.getSemester());
+        JTextField yearField = new JTextField(original.getAcademicYear());
+        JTextField scoreField = new JTextField(
+                original.getScore() == null ? "" : original.getScore().toPlainString()
+        );
+
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Sinh viên:"));
+        form.add(studentBox);
+        form.add(new JLabel("Môn học:"));
+        form.add(subjectBox);
+        form.add(new JLabel("Học kỳ:"));
+        form.add(semesterField);
+        form.add(new JLabel("Năm học:"));
+        form.add(yearField);
+        form.add(new JLabel("Điểm (0-10):"));
+        form.add(scoreField);
+
+        int choice = JOptionPane.showConfirmDialog(
+                this, form, "Sửa điểm", JOptionPane.OK_CANCEL_OPTION
+        );
+        if (choice != JOptionPane.OK_OPTION) return;
+
+        try {
+            Student student = (Student) studentBox.getSelectedItem();
+            Subject subject = (Subject) subjectBox.getSelectedItem();
+
+            if (student == null || subject == null) {
+                showError("Hãy chọn sinh viên và môn học.");
+                return;
+            }
+
+            String scoreText = scoreField.getText().trim();
+            Grade updated = new Grade(
+                    original.getGradeId(),
+                    student.getStudentId(),
+                    subject.getSubjectId(),
+                    semesterField.getText().trim(),
+                    yearField.getText().trim(),
+                    scoreText.isEmpty() ? null : new BigDecimal(scoreText)
+            );
+
+            gradeService.update(updated);
+            loadGrades();
+            JOptionPane.showMessageDialog(this, "Đã cập nhật điểm.");
+        } catch (GradeBaseException e) {
+            showError(e.getMessage());
+        } catch (NumberFormatException e) {
+            showError("Điểm phải là số hợp lệ từ 0 đến 10.");
+        } catch (SQLException e) {
+            showError("Không cập nhật được điểm: " + e.getMessage());
+        }
+    }
+
+    // The rest of the showEditGradeForm method should include fields for semester, academic year, and score, similar to the addGrade method, and handle saving the updated grade.
+    private void showError(String message) {
         JOptionPane.showMessageDialog(
-                this,
-                "Chức năng sửa điểm sẽ được hoàn thiện ở bước tiếp theo."
+                this, message, "Lỗi", JOptionPane.ERROR_MESSAGE
         );
     }
 }
