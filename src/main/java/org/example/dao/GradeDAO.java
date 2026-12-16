@@ -2,7 +2,7 @@ package org.example.dao;
 
 import org.example.DatabaseConfig;
 import org.example.model.Grade;
-
+import org.example.model.GradeRow;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -143,6 +143,46 @@ public class GradeDAO {
                 );
             }
         }
+    }
+
+    // Tìm kiếm điểm theo ID và trả về thông tin chi tiết của sinh viên và môn học
+    public List<GradeRow> findAllRows() throws SQLException {
+        String sql = """
+            SELECT g.grade_id,
+                   s.student_code,
+                   s.full_name AS student_name,
+                   sub.subject_code,
+                   sub.subject_name,
+                   g.semester,
+                   g.academic_year,
+                   g.score
+            FROM grades g
+            JOIN students s ON s.student_id = g.student_id
+            JOIN subjects sub ON sub.subject_id = g.subject_id
+            ORDER BY g.grade_id
+            """;
+
+        List<GradeRow> rows = new ArrayList<>();
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+
+            while (result.next()) {
+                rows.add(new GradeRow(
+                        result.getInt("grade_id"),
+                        result.getString("student_code"),
+                        result.getString("student_name"),
+                        result.getString("subject_code"),
+                        result.getString("subject_name"),
+                        result.getString("semester"),
+                        result.getString("academic_year"),
+                        result.getBigDecimal("score")
+                ));
+            }
+        }
+
+        return rows;
     }
 
 
