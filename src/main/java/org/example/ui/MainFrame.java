@@ -18,7 +18,7 @@ import org.example.ui.panel.GradePanel;
 import java.io.IOException;
 import java.nio.file.Path;
 
-public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent{
+public class MainFrame extends JFrame implements addStudent, editSelectedStudent, deleteSelectedStudent, exportStudents, importStudents{
     // Service để truy xuất dữ liệu sinh viên và điểm từ database
     private final StudentService studentService = new StudentService();
     private final DefaultTableModel tableModel = new DefaultTableModel(
@@ -84,6 +84,13 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         JButton exportButton = new JButton("Xuất CSV");
         panel.add(exportButton);
         exportButton.addActionListener(e -> exportStudents(this, studentService));
+
+        // Thêm nút nhập CSV
+        JButton importButton = new JButton("Nhập CSV");
+        panel.add(importButton);
+        importButton.addActionListener(
+                e -> importStudents(this, studentService)
+        );
 
         return panel;
 
