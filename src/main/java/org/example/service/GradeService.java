@@ -5,7 +5,7 @@ import org.example.dao.GradeDAO;
 import org.example.model.Grade;
 import org.example.model.Student;
 import org.example.model.Subject;
-
+import org.example.model.GradeRow;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -75,5 +75,10 @@ public class GradeService {
 
     public Grade findById(int gradeId) throws SQLException {
         return gradeDAO.findById(gradeId);
+    }
+
+    // Lấy tất cả các điểm từ database, bao gồm thông tin chi tiết của sinh viên và môn học
+    public List<GradeRow> findAllRows() throws SQLException {
+        return gradeDAO.findAllRows();
     }
 }
