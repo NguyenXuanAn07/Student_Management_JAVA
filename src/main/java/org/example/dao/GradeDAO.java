@@ -185,5 +185,35 @@ public class GradeDAO {
         return rows;
     }
 
+    // Kiểm tra xem sinh viên đã có điểm cho môn học trong học kỳ và năm học cụ thể chưa
+    public boolean existsForAttempt(
+            int studentId,
+            int subjectId,
+            String semester,
+            String academicYear
+    ) throws SQLException {
+        String sql = """
+            SELECT 1
+            FROM grades
+            WHERE student_id = ?
+              AND subject_id = ?
+              AND semester = ?
+              AND academic_year = ?
+            LIMIT 1
+            """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            statement.setInt(2, subjectId);
+            statement.setString(3, semester);
+            statement.setString(4, academicYear);
+
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
+        }
+    }
+
 
 }

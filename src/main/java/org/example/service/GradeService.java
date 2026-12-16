@@ -16,9 +16,22 @@ public class GradeService {
         return gradeDAO.findAll();
     }
 
-    // Thêm một điểm mới
+
+    // Thêm một điểm mới, nhưng kiểm tra xem sinh viên đã có điểm môn học đó trong học kỳ và năm học đã chọn chưa
     public void add(Grade grade) throws SQLException {
         validate(grade);
+
+        if (gradeDAO.existsForAttempt(
+                grade.getStudentId(),
+                grade.getSubjectId(),
+                grade.getSemester(),
+                grade.getAcademicYear()
+        )) {
+            throw new GradeBaseException(
+                    "Sinh viên đã có điểm môn này trong học kỳ và năm học đã chọn."
+            );
+        }
+
         gradeDAO.insert(grade);
     }
 
@@ -66,6 +79,8 @@ public class GradeService {
             throw new GradeBaseException("Điểm phải nằm trong khoảng 0 đến 10.");
         }
     }
+
+
 
     // Lấy tất cả các sinh viên từ database
     private final StudentService studentService = new StudentService();

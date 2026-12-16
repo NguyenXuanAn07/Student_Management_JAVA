@@ -8,6 +8,12 @@ import org.example.model.Department;
 import org.example.dao.StudentDAO;
 import org.example.model.Student;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import java.sql.SQLException;
 import java.util.List;
 public class StudentService {
@@ -69,10 +75,39 @@ public class StudentService {
             }
         }
     }
-
     //Lấy tất cả các khoa từ database
     public List<Department> findAllDepartments() throws SQLException {
         return studentDAO.findAllDepartments();
+    }
+
+    // Xuất danh sách sinh viên ra file CSV
+    public void exportCsv(Path file) throws SQLException, IOException {
+        try (BufferedWriter writer =
+                     Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            writer.write("student_code,full_name,date_of_birth,gender,email,phone,department_id");
+            writer.newLine();
+
+            for (Student student : findAll()) {
+                writer.write(csv(student.getStudentCode()) + ","
+                        + csv(student.getFullName()) + ","
+                        + csv(student.getDateOfBirth()) + ","
+                        + csv(student.getGender()) + ","
+                        + csv(student.getEmail()) + ","
+                        + csv(student.getPhone()) + ","
+                        + (student.getDepartmentId() == null
+                        ? ""
+                        : student.getDepartmentId()));
+                writer.newLine();
+            }
+        }
+    }
+
+    private String csv(String value) {
+        if (value == null) {
+            return "";
+        }
+
+        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 
 }
