@@ -29,6 +29,7 @@ public interface importStudents {
             String header = reader.readLine();
 
             if (header == null
+                    // Kiểm tra header CSV có đúng định dạng yêu cầu không
                     || !header.replace("\uFEFF", "").trim()
                     .equalsIgnoreCase(
                             "student_code,full_name,date_of_birth,gender,email,phone,department_id"
