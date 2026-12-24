@@ -12,6 +12,7 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.example.ui.panel.StatisticsPanel;
 import org.example.ui.panel.SubjectPanel;
 import org.example.ui.panel.GradePanel;
 
@@ -45,6 +46,7 @@ public class MainFrame extends JFrame implements addStudent, editSelectedStudent
         tabs.addTab("Sinh viên", new JScrollPane(studentTable));
         tabs.addTab("Môn học", new SubjectPanel());
         tabs.addTab("Điểm", new GradePanel());
+        tabs.addTab("Thống kê", new StatisticsPanel());
         add(tabs, BorderLayout.CENTER);
 
         loadStudents();
